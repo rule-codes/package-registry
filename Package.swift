@@ -3,7 +3,7 @@
 import PackageDescription
 
 let package = Package(
-    name: "package-registry",
+    name: "swift-package-registry",
     platforms: [
         .macOS(.v27),
         .iOS(.v27),
