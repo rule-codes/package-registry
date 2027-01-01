@@ -1,4 +1,4 @@
-# swift-package-registry
+# package-registry
 
 Use this package when you write a client or a server for a Swift package registry and need its identifiers, requests, replies and release metadata as types.
 
@@ -10,9 +10,9 @@ Only this package's own tests cover it: no public test program and no public tes
 
 ## Install
 
-- `.package(url: "https://github.com/rule-codes/swift-package-registry", branch: "main")`
-- `.product(name: "Package Registry", package: "swift-package-registry")`
-- `.product(name: "Package Registry API", package: "swift-package-registry")`, which needs `traits: ["API"]` on the `.package` line
+- `.package(url: "https://github.com/rule-codes/package-registry", branch: "main")`
+- `.product(name: "Package Registry", package: "package-registry")`
+- `.product(name: "Package Registry API", package: "package-registry")`, which needs `traits: ["API"]` on the `.package` line
 
 ## Products
 
@@ -98,7 +98,7 @@ Only this package's own tests cover it: no public test program and no public tes
 - Caching and ranges: in another package: rule-codes/ietf-rfc-9111 and rule-codes/ietf-rfc-9110, for sections 4.3, 4.4 and 4.5.
 - Check of a signature: advice that code cannot carry out. Section 4.4.3 leaves it to the signature format and the configuration; the signature and its format are given to the caller.
 - Section 4.5.1: advice that code cannot carry out. It tells a server how it may learn which URL belongs to a package; the property repositoryURLs is there.
-- Section 4.6.3: not done yet, [rule-codes/swift-package-registry#2](https://github.com/rule-codes/swift-package-registry/issues/2)
+- Section 4.6.3: not done yet, [rule-codes/package-registry#2](https://github.com/rule-codes/package-registry/issues/2)
 - Sections 5 and 6: advice that code cannot carry out. The lists of references.
 - Appendix A: advice that code cannot carry out. An OpenAPI description that the document calls not normative.
 - Appendix C: advice that code cannot carry out. It points to an example of a server.
