@@ -1,13 +1,15 @@
 #if API
+    import Byte
     import Coder
     import HTTP
     import HTTP_Router
+    import HTTP_Router_Multipart
     import IETF_RFC_7240
+    import IETF_RFC_7578
     import IETF_RFC_9110
     import Package_Registry
     import Parser
     import Serializer
-    import Byte
 
     extension Package.Registry.API {
 
@@ -33,28 +35,31 @@
             input.headers.remove(.signatureFormat)
             let preference = IETF.RFC.`7240`.Prefer(input.headers[.prefer])
             input.headers.remove(.prefer)
-            let parts = try HTTP.Body.Coded(Package.Registry.Submission.Parts()).parse(&input)
-            guard let archive = parts[.archive] else { throw .malformed }
-            guard let signature = parts[.archiveSignature] else {
-                return Package.Registry.Submission(archive: archive, metadata: parts[.metadata], preference: preference)
+            let form = try HTTP.Body.multipart.parse(&input)
+            guard let archive = try Package.Registry.Submission.Part.archive.content(in: form) else { throw .malformed }
+            let metadata = try Package.Registry.Submission.Part.metadata.content(in: form)
+            guard let signature = try Package.Registry.Submission.Part.archiveSignature.content(in: form) else {
+                return Package.Registry.Submission(archive: archive, metadata: metadata, preference: preference)
             }
             guard let format else {
                 throw .refused(.init(.header(HTTP.Field.Name.signatureFormat.description), expected: "a signature format"))
             }
             return Package.Registry.Submission(
                 archive: archive,
-                metadata: parts[.metadata],
-                signing: .init(format: format, archive: signature, metadata: parts[.metadataSignature]),
+                metadata: metadata,
+                signing: .init(
+                    format: format,
+                    archive: signature,
+                    metadata: try Package.Registry.Submission.Part.metadataSignature.content(in: form)
+                ),
                 preference: preference
             )
         }
 
         borrowing func serialize(_ output: borrowing Output, into buffer: inout Buffer) throws(Failure) {
-            var parts: [Package.Registry.Submission.Part: [Byte]] = [.archive: output.archive]
-            parts[.metadata] = output.metadata
+            var files = [try Package.Registry.Submission.Part.archive.file(output.archive)]
             if let signing = output.signing {
-                parts[.archiveSignature] = signing.archive
-                parts[.metadataSignature] = signing.metadata
+                files.append(try Package.Registry.Submission.Part.archiveSignature.file(signing.archive))
                 buffer.headers.remove(.signatureFormat)
                 buffer.headers.append(HTTP.Field(name: .signatureFormat, value: try .printed(signing.format.description)))
             }
@@ -62,7 +67,13 @@
                 buffer.headers.remove(.prefer)
                 buffer.headers.append(HTTP.Field(name: .prefer, value: .init(prefer: preference)))
             }
-            try HTTP.Body.Coded(Package.Registry.Submission.Parts()).serialize(parts, into: &buffer)
+            if let metadata = output.metadata {
+                files.append(try Package.Registry.Submission.Part.metadata.file(metadata))
+            }
+            if let metadataSignature = output.signing?.metadata {
+                files.append(try Package.Registry.Submission.Part.metadataSignature.file(metadataSignature))
+            }
+            try HTTP.Body.multipart.serialize(.init(fields: [], files: files), into: &buffer)
         }
     }
 #endif
