@@ -18,6 +18,7 @@
         @Tag static var `section 4.6`: Self
         @Tag static var `section 4.6.1`: Self
         @Tag static var `section 4.6.2`: Self
+        @Tag static var `section 4.6.3`: Self
         @Tag static var `section 4.6.3.1`: Self
         @Tag static var `section 4.6.3.2`: Self
     }

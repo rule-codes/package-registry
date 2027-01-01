@@ -1,4 +1,5 @@
 public import Byte
+public import IETF_RFC_7240
 public import JSON
 public import Package
 import Product_Macro
@@ -15,6 +16,9 @@ extension Package.Registry {
 
         @Default(nil)
         public let signing: Signing?
+
+        @Default(nil)
+        public let preference: IETF.RFC.`7240`.Prefer?
     }
 }
 

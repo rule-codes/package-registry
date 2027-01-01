@@ -3,6 +3,7 @@
     import HTTP
     import HTTP_Router
     import HTTP_Router_Interface
+    import IETF_RFC_7240
     import IETF_RFC_9110
     import JSON
     import Package_Registry
@@ -50,12 +51,35 @@
             #expect(submission.signing?.metadata == submission.signing?.archive)
         }
 
+        @Test(.tags(.`section 4.6.3`))
+        func `the preference of the document is read and written back unchanged`() throws {
+            var sent = try request(Self.parts)
+            sent.headers.append(try HTTP.Field(name: "Prefer", value: "respond-async, wait=300"))
+            let call = try Package.Registry.API.router.call(for: sent)
+            let preference = try #require(Package.Registry.API.Publish.input(from: call)?.submission.preference)
+            #expect(preference.respondsAsync)
+            #expect(preference.wait == 300)
+            let written = try Package.Registry.API.router.request(for: call)
+            #expect(written.headers[.prefer].map(\.text) == ["respond-async, wait=300"])
+            #expect(try Package.Registry.API.router.call(for: written) == call)
+        }
+
+        @Test(.tags(.`section 4.6.3`), arguments: [nil, "=", ""])
+        func `a submission without a preference that can be read states none`(_ field: String?) throws {
+            var sent = try request(Self.parts)
+            if let field { sent.headers.append(try HTTP.Field(name: "Prefer", value: field)) }
+            let call = try Package.Registry.API.router.call(for: sent)
+            let input = try #require(Package.Registry.API.Publish.input(from: call))
+            #expect(input.submission.preference == nil)
+            #expect(try Package.Registry.API.router.request(for: call).headers[.prefer].isEmpty)
+        }
+
         @Test
         func `a submission is read back as it was written`() throws {
             let archive = (0...255).map { Byte(bitPattern: $0) } + Example.bytes("\r\n--boundary\r\n")
             for submission in [
                 Package.Registry.Submission(archive: archive),
-                .init(archive: archive, metadata: Example.bytes("{}")),
+                .init(archive: archive, metadata: Example.bytes("{}"), preference: .asynchronously(wait: 300)),
                 .init(archive: archive, metadata: Example.bytes("{}"), signing: .init(format: .cms, archive: archive, metadata: archive)),
             ] {
                 #expect(try HTTP.Law.reads(Package.Registry.API.Call.publish(of: Example.package, at: Example.version, submission: submission), with: Package.Registry.API.router))
