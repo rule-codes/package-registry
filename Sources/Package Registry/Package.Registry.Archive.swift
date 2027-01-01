@@ -1,4 +1,5 @@
 public import Byte
+public import IETF_RFC_3230
 public import IETF_RFC_8288
 public import Package
 import Product_Macro
@@ -16,6 +17,9 @@ extension Package.Registry {
 
         @Default(nil)
         public let signature: Signature?
+
+        @Default(nil)
+        public let digest: IETF.RFC.`3230`.Digest?
 
         @Default([])
         public let links: [IETF.RFC.`8288`.Link]

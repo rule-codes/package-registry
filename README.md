@@ -4,7 +4,7 @@ Use this package when you write a client or a server for a Swift package registr
 
 Class: standard.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence).
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 Only this package's own tests cover it: no public test program and no public test data does.
 
@@ -96,7 +96,6 @@ Only this package's own tests cover it: no public test program and no public tes
 - Section 3.1: in another package: rule-codes/http-client and rule-codes/http-server carry the messages; the address and its TLS are the caller's.
 - HEAD and OPTIONS requests: advice that code cannot carry out. Section 4 recommends them to a server; they are the same for any HTTP API.
 - Caching and ranges: in another package: rule-codes/ietf-rfc-9111 and rule-codes/ietf-rfc-9110, for sections 4.3, 4.4 and 4.5.
-- Digest field: not done yet, [rule-codes/swift-package-registry#1](https://github.com/rule-codes/swift-package-registry/issues/1)
 - Check of a signature: advice that code cannot carry out. Section 4.4.3 leaves it to the signature format and the configuration; the signature and its format are given to the caller.
 - Section 4.5.1: advice that code cannot carry out. It tells a server how it may learn which URL belongs to a package; the property repositoryURLs is there.
 - Section 4.6.3: not done yet, [rule-codes/swift-package-registry#2](https://github.com/rule-codes/swift-package-registry/issues/2)

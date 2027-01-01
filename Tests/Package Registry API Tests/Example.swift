@@ -2,6 +2,7 @@
     import Byte
     import HTTP
     import HTTP_Router
+    import IETF_RFC_3230
     import IETF_RFC_3986
     import IETF_RFC_4648
     import IETF_RFC_6266
@@ -80,6 +81,7 @@
             content: bytes("PK\u{5}\u{6}"),
             filename: Package.Registry.Archive.filename(of: package, at: version),
             signature: signature,
+            digest: checked { try .init(of: bytes("PK\u{5}\u{6}")) },
             links: [
                 .init(
                     checked { try .init("https://mirror-japanwest.example.com/mona-LinkedList-1.1.1.zip") },

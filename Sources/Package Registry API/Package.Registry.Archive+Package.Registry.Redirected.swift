@@ -2,6 +2,7 @@
     import Byte
     public import HTTP
     public import HTTP_Router
+    import IETF_RFC_3230
     import IETF_RFC_6266
     import IETF_RFC_8288
     public import IETF_RFC_9110
@@ -21,10 +22,20 @@
                     throw .malformed
                 }
             }
+            var digest: IETF.RFC.`3230`.Digest?
+            let lines = response.headers[.digest]
+            if !lines.isEmpty {
+                do throws(IETF.RFC.`3230`.Error) {
+                    digest = try .init(lines)
+                } catch {
+                    throw .malformed
+                }
+            }
             self.init(
                 content: content,
                 filename: IETF.RFC.`6266`.ContentDisposition.name(in: response.headers[.contentDisposition].first),
                 signature: signature,
+                digest: digest,
                 links: response.links
             )
         }
@@ -33,6 +44,9 @@
             response.set(content, as: .init(unchecked: "application/zip"))
             if let filename {
                 response.set(.contentDisposition, .init(contentDisposition: .attachment(filename: .init(filename))))
+            }
+            if let value = digest?.value {
+                response.set(.digest, value)
             }
             if let signature {
                 response.set(.signatureFormat, try .printed(signature.format.description))

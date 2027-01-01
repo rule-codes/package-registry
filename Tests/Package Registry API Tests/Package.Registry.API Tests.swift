@@ -4,6 +4,7 @@
     import HTTP_Router
     import HTTP_Router_Interface
     import IETF_RFC_4648
+    import IETF_RFC_3230
     import IETF_RFC_9110
     import Package_Registry
     import Package_Registry_API
@@ -120,10 +121,37 @@
                     "Content-Type": "application/zip", "Content-Version": "1", "Content-Length": "4",
                     "Content-Disposition": try Example.disposition(#"attachment; filename="LinkedList-1.1.1.zip""#),
                     "Link": #"<https://mirror-japanwest.example.com/mona-LinkedList-1.1.1.zip>; rel="duplicate"; geo="jp""#,
+                    "Digest": "sha-256=aj2yS4vFfSzNwZiy14WOxlfzSnsskVO8BMqC1zFwh20=",
                     "X-Swift-Package-Signature-Format": "cms-1.0.0",
                     "X-Swift-Package-Signature": Example.signature.content.text,
                 ]
             )
+        }
+
+        @Test(.tags(.`section 4.4`, .`section 4.4.1`), arguments: ["oqxUzyX7wa0AKPA/CqS5aDO4O7BaFOUQiSuyfepNyBI=", "a2ac54cf25fbc1ad0028f03f0aa4b96833b83bb05a14e510892bb27dea4dc812"])
+        func `the Digest field of the examples of the document is read and written back`(_ encoded: String) throws {
+            let field = "sha-256=\(encoded)"
+            var response = try Example.response(200, [("Content-Type", "application/zip"), ("Content-Version", "1"), ("Digest", field)], "PK")
+            let archive = try Package.Registry.Archive(reading: &response)
+            #expect(archive.digest?[.sha256]?.encoded == encoded)
+            var written = HTTP.Router.Response(status: .ok)
+            try archive.write(into: &written)
+            #expect(Example.fields(written)["Digest"] == field)
+        }
+
+        @Test(.tags(.`section 4.4.1`))
+        func `a client checks the archive against its digest`() async throws {
+            var response = await HTTP.answer(try Example.request(.get, "/mona/LinkedList/1.1.1.zip"), with: Example.registry)
+            let archive = try Package.Registry.Archive(reading: &response)
+            let digest = try #require(archive.digest)
+            try digest.verify(archive.content)
+            #expect(throws: IETF.RFC.`3230`.Error.mismatch(.sha256)) { try digest.verify(Example.bytes("PK")) }
+        }
+
+        @Test(.tags(.`section 4.4.1`))
+        func `a Digest field of another form is a malformed answer`() throws {
+            var response = try Example.response(200, [("Content-Type", "application/zip"), ("Digest", "sha-256")], "PK")
+            #expect(throws: HTTP.Router.Error.malformed) { try Package.Registry.Archive(reading: &response) }
         }
     }
 #endif
