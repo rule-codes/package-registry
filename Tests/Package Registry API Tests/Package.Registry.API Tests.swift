@@ -3,9 +3,11 @@
     import HTTP
     import HTTP_Router
     import HTTP_Router_Interface
+    import HTTP_Router_Reply
     import IETF_RFC_4648
     import IETF_RFC_3230
     import IETF_RFC_9110
+    import IETF_RFC_9457
     import Package_Registry
     import Package_Registry_API
     import Testing
@@ -71,6 +73,26 @@
         @Test(.tags(.`section 4.5`))
         func `a lookup without a URL is a bad request`() async throws {
             #expect(await HTTP.answer(try Example.request(.get, "/identifiers"), with: Example.registry).status == .badRequest)
+        }
+
+        @Test(
+            .tags(.`section 3.3`, .`section 3.5`),
+            arguments: [
+                ("/mona", "application/vnd.swift.registry.v1+json", 404),
+                ("/mona/LinkedList", "text/html", 400),
+                ("/identifiers", "application/vnd.swift.registry.v1+json", 400),
+            ]
+        )
+        func `an error of the router has problem details and a version`(_ target: String, _ accept: String, _ status: Int) async throws {
+            var response = await HTTP.answer(try Example.request(.get, target, [("Accept", accept)]), with: Example.registry)
+            #expect(Example.fields(response)["Content-Version"] == "1")
+            #expect(Example.fields(response)["Content-Type"] == "application/problem+json")
+            guard case .refused(let answer) = try Package.Registry.Refusal.refusal.parse(&response) else {
+                Issue.record("no answer")
+                return
+            }
+            #expect(answer.status.code == status)
+            #expect(answer.problem.detail?.isEmpty == false)
         }
 
         @Test(.tags(.`section 4`), arguments: ["/mona", "/mo--na/LinkedList", "/mona/Linked.List", "/mona/LinkedList/one", "/mona/LinkedList/1.1.1/Package@swift-5.swift"])
