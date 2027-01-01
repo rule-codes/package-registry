@@ -33,7 +33,7 @@ extension Package.Registry {
         public let originalPublicationTime: Coder::Coder.Text<IETF.RFC.`3339`.DateTime>?
 
         @Rest
-        @Default([:])
+        @Default([String: JSON]())
         public let additional: [String: JSON]
     }
 }

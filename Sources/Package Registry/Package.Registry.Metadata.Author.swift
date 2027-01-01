@@ -29,7 +29,7 @@ extension Package.Registry.Metadata {
         public let url: Coder::Coder.Text<IETF.RFC.`3986`.URI>?
 
         @Rest
-        @Default([:])
+        @Default([String: JSON]())
         public let additional: [String: JSON]
     }
 }
