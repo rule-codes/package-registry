@@ -1,5 +1,6 @@
 #if API
     import Coder
+    import Git
     import HTTP
     import HTTP_Router
     import IETF_RFC_9110
@@ -18,7 +19,7 @@
 
         typealias Input = HTTP.Router.Request
 
-        typealias Output = String
+        typealias Output = Git.Remote.Location
 
         typealias Buffer = HTTP.Router.Request
 
@@ -27,15 +28,22 @@
         typealias Body = Never
 
         borrowing func parse(_ input: inout Input) throws(Failure) -> Output {
+            let refusal = HTTP.Router.Error.refused(.init(.query("url"), expected: "a URL"))
+            let text: String
             do throws(HTTP.Router.Error) {
-                return try HTTP.Query.Field<String>("url").parse(&input)
+                text = try HTTP.Query.Field<String>("url").parse(&input)
             } catch .mismatch {
-                throw .refused(.init(.query("url"), expected: "a URL"))
+                throw refusal
+            }
+            do throws(Git.Remote.Location.Error) {
+                return try .init(text)
+            } catch {
+                throw refusal
             }
         }
 
         borrowing func serialize(_ output: borrowing Output, into buffer: inout Buffer) throws(Failure) {
-            try HTTP.Query.Field<String>("url").serialize(output, into: &buffer)
+            try HTTP.Query.Field<String>("url").serialize(output.description, into: &buffer)
         }
     }
 #endif

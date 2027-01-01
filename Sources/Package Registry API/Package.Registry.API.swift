@@ -1,4 +1,5 @@
 #if API
+    public import Git
     public import Interface
     public import Package_Registry
     public import Version
@@ -31,7 +32,7 @@
                 ) async throws(Package.Registry.Refusal) -> Package.Registry.Redirectable<Package.Registry.Archive>
 
                 func identifiers(
-                    url: String
+                    url: Git.Remote.Location
                 ) async throws(Package.Registry.Refusal) -> Package.Registry.Identifiers
 
                 func publish(

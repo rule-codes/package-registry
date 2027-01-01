@@ -1,5 +1,6 @@
 #if API
     import Byte
+    import Git
     import HTTP
     import HTTP_Router
     import IETF_RFC_3230

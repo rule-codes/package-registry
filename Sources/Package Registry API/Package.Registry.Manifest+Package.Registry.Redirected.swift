@@ -10,10 +10,10 @@
     extension Package.Registry.Manifest: Package.Registry.Redirected {
 
         public init(reading response: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
-            let name = IETF.RFC.`6266`.ContentDisposition.name(in: response.headers[.contentDisposition].first)
+            let received = IETF.RFC.`6266`.ContentDisposition.filename(in: response.headers[.contentDisposition].first)
             self.init(
                 content: response.content ?? [],
-                filename: name.flatMap { Filename($0) } ?? Filename(),
+                filename: received.flatMap { Filename($0.name) } ?? Filename(),
                 alternates: response.links.compactMap { Alternate($0) }
             )
         }

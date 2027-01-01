@@ -33,7 +33,7 @@
             }
             self.init(
                 content: content,
-                filename: IETF.RFC.`6266`.ContentDisposition.name(in: response.headers[.contentDisposition].first),
+                filename: IETF.RFC.`6266`.ContentDisposition.filename(in: response.headers[.contentDisposition].first),
                 signature: signature,
                 digest: digest,
                 links: response.links
@@ -43,7 +43,7 @@
         public func write(into response: inout HTTP.Router.Response) throws(HTTP.Router.Error) {
             response.set(content, as: .init(unchecked: "application/zip"))
             if let filename {
-                response.set(.contentDisposition, .init(contentDisposition: .attachment(filename: .init(filename))))
+                response.set(.contentDisposition, .init(contentDisposition: .attachment(filename: filename)))
             }
             if let value = digest?.value {
                 response.set(.digest, value)

@@ -1,5 +1,6 @@
 #if API
     import Byte
+    import Git
     import HTTP
     import HTTP_Router
     import HTTP_Router_Interface
@@ -43,6 +44,12 @@
                 try call(Example.request(.get, "/identifiers?url=https://github.com/mona/LinkedList", [("Accept", "application/vnd.swift.registry.v1")]))
                     == .identifiers(url: "https://github.com/mona/LinkedList")
             )
+        }
+
+        @Test(.tags(.`section 4.5`))
+        func `an address in the short ssh form is looked up and written back unchanged`() throws {
+            let call = API.Call.identifiers(url: "git@github.com:mona/Other.git")
+            #expect(try HTTP.Law.reads(call, with: API.router))
         }
 
         @Test(.tags(.`section 4.1`, .`section 4.2`))
