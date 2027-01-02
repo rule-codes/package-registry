@@ -9,7 +9,7 @@ struct `Package.Registry.Release Tests` {
 
     private static let digest = "a2ac54cf25fbc1ad0028f03f0aa4b96833b83bb05a14e510892bb27dea4dc812"
 
-    private static let bytes = [1, 2, 3].map { Byte(bitPattern: $0) }
+    private static let bytes = [Byte](bitPatterns: [1, 2, 3])
 
     private static let signature = "l1TdTeIuGdNsO1FQ0ptD64F5nSSOsQ5WzhM6/7KsHRuLHfTsggnyIWr0DxMcBj5F40zfplwntXAgS0ynlqvlFw=="
 

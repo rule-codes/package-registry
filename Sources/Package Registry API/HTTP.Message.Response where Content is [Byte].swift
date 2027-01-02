@@ -16,7 +16,7 @@
 
         mutating func set(_ content: [Byte], as type: HTTP.Field.Value) {
             set(.contentType, type)
-            set(.contentLength, HTTP.Field.Value(contentLength: .init(Cardinal(UInt(content.count)))))
+            set(.contentLength, HTTP.Field.Value(contentLength: .init(Cardinal(counting: content))))
             self.content = content
         }
 

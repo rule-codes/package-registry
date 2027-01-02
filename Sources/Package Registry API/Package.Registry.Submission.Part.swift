@@ -27,7 +27,7 @@
         }
 
         func content(in form: IETF.RFC.`7578`.Form.Data.Decoded) throws(HTTP.Router.Error) -> [Byte]? {
-            let fields = form.fields(named: rawValue).map { $0.value.utf8.map(Byte.init(bitPattern:)) }
+            let fields = form.fields(named: rawValue).map { [Byte](bitPatterns: $0.value.utf8) }
             let contents = fields + form.files(named: rawValue).map { $0.content.map(Byte.init(bitPattern:)) }
             guard contents.count <= 1 else { throw .malformed }
             return contents.first
