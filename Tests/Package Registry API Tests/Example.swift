@@ -32,9 +32,9 @@
             return value
         }
 
-        static func bytes(_ text: String) -> [Byte] { text.utf8.map(Byte.init(bitPattern:)) }
+        static func bytes(_ text: String) -> [Byte] { [Byte](utf8: text) }
 
-        static func text(_ bytes: [Byte]?) -> String { String(decoding: (bytes ?? []).map(\.bitPattern), as: UTF8.self) }
+        static func text(_ bytes: [Byte]?) -> String { String(decoding: bytes ?? [], as: UTF8.self) }
 
         static func request(_ method: HTTP.Method, _ target: String, _ fields: [(String, String)] = [], _ body: String? = nil) throws -> HTTP.Router.Request {
             var request = HTTP.Router.Request(method: method, target: try HTTP.Target(target))
@@ -65,6 +65,18 @@
         static let version = checked { try required(Version.Semantic(parsing: "1.1.1")) }
 
         static let base = "https://packages.example.com/mona/LinkedList/1.1.1"
+
+        static let releaseLocation = checked { try IETF.RFC.`3986`.URI(base) }
+
+        static let manifestLocation = checked { try IETF.RFC.`3986`.URI("\(base)/Package.swift") }
+
+        static let alternateLocation = checked { try IETF.RFC.`3986`.URI("\(base)/Package.swift?swift-version=4.2") }
+
+        static let alternateTools = checked { try required(Version.Tools(parsing: "4.2")) }
+
+        static let archiveLocation = checked { try IETF.RFC.`3986`.URI("https://example.cdn.com/LinkedList.zip?key=XXX") }
+
+        static let submissionLocation = checked { try IETF.RFC.`3986`.URI("https://packages.example.com/submissions/90D8CC77") }
 
         static let manifest = """
             // swift-tools-version:5.0
@@ -117,22 +129,22 @@
                 return release
             },
             manifest: { input throws(Package.Registry.Refusal) in
-                guard input.variant == nil else { return .elsewhere(checked { try .init("\(base)/Package.swift") }) }
+                guard input.variant == nil else { return .elsewhere(manifestLocation) }
                 return .here(
                     .init(
                         content: bytes(manifest),
                         alternates: [
                             .init(
-                                url: checked { try .init("\(base)/Package.swift?swift-version=4.2") },
+                                url: alternateLocation,
                                 filename: .init(.init("4.2")),
-                                tools: checked { try required(Version.Tools(parsing: "4.2")) }
+                                tools: alternateTools
                             )
                         ]
                     )
                 )
             },
             archive: { input throws(Package.Registry.Refusal) in
-                guard input.version == Example.version else { return .elsewhere(checked { try .init("https://example.cdn.com/LinkedList.zip?key=XXX") }) }
+                guard input.version == Example.version else { return .elsewhere(archiveLocation) }
                 return .here(archive)
             },
             identifiers: { input throws(Package.Registry.Refusal) in
@@ -144,9 +156,9 @@
                     throw .refused(.init(status: .conflict, problem: .init(detail: "a release with version 1.1.1 already exists"), location: nil, retry: nil))
                 }
                 guard input.submission.signing == nil else {
-                    return .accepted(at: checked { try .init("https://packages.example.com/submissions/90D8CC77") }, retry: .init(unchecked: "120"))
+                    return .accepted(at: submissionLocation, retry: .init(unchecked: "120"))
                 }
-                return .published(at: checked { try .init(base) })
+                return .published(at: releaseLocation)
             }
         )
     }
